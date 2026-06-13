@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="100" fill="#0F5132"/>
+  <circle cx="256" cy="240" r="120" fill="#C8E64A"/>
+  <path d="M180 180 Q256 240 180 300" stroke="#0F5132" stroke-width="8" fill="none"/>
+  <path d="M332 180 Q256 240 332 300" stroke="#0F5132" stroke-width="8" fill="none"/>
+  <line x1="136" y1="240" x2="376" y2="240" stroke="#0F5132" stroke-width="8"/>
+  <text x="256" y="420" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="40" fill="white">PadelRioja</text>
+</svg>

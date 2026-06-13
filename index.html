@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0F5132">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>PadelRioja 🎾 Encuentra partido en La Rioja</title>
+<style>
+  /* TODO TU CSS EXISTENTE VA AQUÍ SIN CAMBIOS */
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif; background:#f5f5f7; color:#1d1d1f; max-width:500px; margin:0 auto; min-height:100vh; padding-bottom:90px; }
+  header { background:linear-gradient(135deg,#0F5132,#198754); color:white; padding:20px 16px 24px; position:sticky; top:0; z-index:10; box-shadow:0 2px 10px rgba(0,0,0,.1); }
+  header h1 { font-size:24px; display:flex; align-items:center; gap:8px; }
+  header p { font-size:13px; opacity:.9; margin-top:4px; }
+  .header-buttons { display:flex; gap:8px; margin-top:12px; }
+  .header-btn { background:rgba(255,255,255,0.2); border:1px solid rgba(255,255,255,0.3); color:white; padding:8px 16px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+  .header-btn.active { background:rgba(255,255,255,0.4); }
+  .user-greeting { display:flex; align-items:center; justify-content:space-between; background:rgba(255,255,255,0.15); padding:8px 12px; border-radius:8px; margin-top:12px; font-size:13px; }
+  .user-greeting strong { font-weight:700; }
+  .btn-change-user { background:transparent; border:1px solid rgba(255,255,255,0.4); color:white; padding:4px 10px; border-radius:6px; font-size:11px; cursor:pointer; }
+  .container { padding:16px; }
+  .tabs { display:flex; gap:8px; margin-bottom:16px; background:white; padding:8px; border-radius:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .tab { flex:1; padding:10px; text-align:center; border-radius:8px; font-size:14px; font-weight:600; cursor:pointer; transition:all .2s; }
+  .tab.active { background:#0F5132; color:white; }
+  .aviso { background:white; border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); animation:fadeIn .3s ease; }
+  .aviso.sos { border-left:4px solid #FF6B35; }
+  .aviso.propuesta { border-left:4px solid #4A90E2; }
+  .aviso.sos.urgente { border-left:6px solid #DC3545; box-shadow:0 2px 8px rgba(220,53,69,0.2); }
+  .aviso.cerrado { opacity:0.6; border-left-color:#999; }
+  .aviso.cerrado .aviso-club { text-decoration:line-through; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.7} }
+  .aviso-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+  .aviso-club { font-weight:700; font-size:15px; color:#0F5132; }
+  .aviso-meta { font-size:12px; color:#888; margin-top:2px; }
+  .aviso-badge { font-size:11px; font-weight:700; padding:3px 8px; border-radius:20px; }
+  .aviso.sos .aviso-badge { background:#FF6B35; color:white; }
+  .aviso.sos.urgente .aviso-badge { background:#DC3545; color:white; animation:pulse 1.5s infinite; }
+  .aviso.propuesta .aviso-badge { background:#4A90E2; color:white; }
+  .aviso.cerrado .aviso-badge { background:#999; color:white; animation:none; }
+  .aviso-tipo { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:12px; margin-bottom:6px; }
+  .aviso.sos .aviso-tipo { background:#FFE5DC; color:#FF6B35; }
+  .aviso.sos.urgente .aviso-tipo { background:#FFE5EA; color:#DC3545; }
+  .aviso.propuesta .aviso-tipo { background:#E3F2FD; color:#4A90E2; }
+  .aviso.cerrado .aviso-tipo { background:#E0E0E0; color:#666; }
+  .aviso-info { font-size:14px; color:#555; margin-bottom:10px; line-height:1.5; }
+  .aviso-info strong { color:#1d1d1f; }
+  .urgente-text { color:#DC3545; font-weight:700; font-size:13px; margin-bottom:6px; }
+  .interesados-info { background:#FFF3CD; color:#856404; padding:8px; border-radius:8px; font-size:12px; margin-bottom:10px; display:flex; align-items:center; gap:6px; }
+  .btn-whatsapp { display:flex; align-items:center; justify-content:center; gap:8px; background:#25D366; color:white; border:none; padding:12px; border-radius:10px; font-size:15px; font-weight:600; width:100%; cursor:pointer; transition:transform .1s; margin-bottom:8px; }
+  .btn-whatsapp:active { transform:scale(0.97); }
+  .aviso-actions { display:flex; gap:8px; margin-top:8px; }
+  .btn-action { flex:1; padding:8px; border:none; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; transition:all .2s; }
+  .btn-cerrar { background:#FFF3CD; color:#856404; }
+  .btn-borrar { background:#F8D7DA; color:#721C24; }
+  .fab { position:fixed; bottom:20px; right:50%; transform:translateX(250px); background:linear-gradient(135deg,#FF6B35,#FF8C42); color:white; border:none; width:60px; height:60px; border-radius:50%; font-size:30px; box-shadow:0 4px 15px rgba(255,107,53,.4); cursor:pointer; z-index:100; }
+  @media(max-width:540px){ .fab{transform:translateX(calc(50vw - 50px));right:20px;} }
+  .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:flex-end; justify-content:center; }
+  .modal-bg.active { display:flex; animation:fadeIn .2s; }
+  .modal { background:white; width:100%; max-width:500px; border-radius:20px 20px 0 0; padding:24px 20px; max-height:90vh; overflow-y:auto; }
+  .modal h2 { font-size:20px; margin-bottom:16px; }
+  .form-group { margin-bottom:14px; }
+  .form-group label { display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:#555; }
+  .form-group input,.form-group select,.form-group textarea { width:100%; padding:12px; border:1px solid #ddd; border-radius:10px; font-size:16px; font-family:inherit; background:white; }
+  .form-group textarea { resize:vertical; min-height:80px; }
+  .form-group input:focus,.form-group select:focus,.form-group textarea:focus { outline:2px solid #0F5132; border-color:transparent; }
+  .tipo-selector { display:flex; gap:8px; margin-bottom:16px; }
+  .tipo-option { flex:1; padding:16px; border:2px solid #ddd; border-radius:12px; text-align:center; cursor:pointer; transition:all .2s; }
+  .tipo-option.active { border-color:#0F5132; background:#F0F7F4; }
+  .tipo-option .emoji { font-size:32px; margin-bottom:8px; }
+  .tipo-option .titulo { font-weight:700; font-size:14px; margin-bottom:4px; }
+  .tipo-option .desc { font-size:12px; color:#666; }
+  .btn-submit { background:#0F5132; color:white; border:none; padding:14px; border-radius:10px; font-size:16px; font-weight:600; width:100%; cursor:pointer; margin-top:8px; }
+  .btn-cancel { background:transparent; color:#888; border:none; padding:10px; font-size:14px; width:100%; cursor:pointer; margin-top:8px; }
+  .empty { text-align:center; padding:60px 20px; color:#999; }
+  .empty-icon { font-size:60px; margin-bottom:10px; }
+  .jugadores-info { background:#F0F7F4; padding:10px; border-radius:8px; margin-bottom:10px; font-size:13px; color:#0F5132; }
+  .autofill-notice { background:#E3F2FD; color:#1976D2; padding:10px; border-radius:8px; font-size:12px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .form-row-time { display:flex; gap:10px; }
+  .form-row-time .form-group { flex:1; }
+  .login-modal h2 { text-align:center; }
+  .login-modal p { text-align:center; color:#666; font-size:14px; margin-bottom:20px; }
+  .login-modal .login-icon { text-align:center; font-size:48px; margin-bottom:12px; }
+  .date-filters { display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap; }
+  .date-filter-btn { padding:6px 12px; border:1px solid #ddd; border-radius:20px; font-size:12px; font-weight:600; cursor:pointer; background:white; color:#555; transition:all .2s; }
+  .date-filter-btn.active { background:#0F5132; color:white; border-color:#0F5132; }
+  .btn-share-ad { display:block; width:100%; padding:8px; background:#f0f0f0; color:#555; border:none; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; text-align:center; margin-top:6px; transition:background .2s; }
+  .btn-share-ad:active { background:#e0e0e0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎾 PadelRioja</h1>
+  <p>SOS y Propuestas de partidos en La Rioja y alrededores</p>
+  <div class="header-buttons">
+    <button class="header-btn active" onclick="showView('explore', event)">🔍 Explorar</button>
+    <button class="header-btn" onclick="showView('myads', event)">📋 Mis Anuncios</button>
+  </div>
+  <div class="user-greeting" id="user-greeting" style="display:none;">
+    <span>Hola, <strong id="user-name-display">Usuario</strong> 👋</span>
+    <button class="btn-change-user" onclick="changeUser()">Cambiar</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="vista-explorar">
+    <div class="tabs">
+      <div class="tab active" onclick="filterByType('all', event)">Todos</div>
+      <div class="tab" onclick="filterByType('sos', event)">🚨 SOS</div>
+      <div class="tab" onclick="filterByType('proposal', event)">💡 Propuestas</div>
+    </div>
+    <div class="date-filters">
+      <button class="date-filter-btn active" onclick="filterByDate('all', event)">Cualquier día</button>
+      <button class="date-filter-btn" onclick="filterByDate('today', event)">Hoy</button>
+      <button class="date-filter-btn" onclick="filterByDate('tomorrow', event)">Mañana</button>
+      <button class="date-filter-btn" onclick="filterByDate('week', event)">Esta semana</button>
+    </div>
+    <div id="listaAvisos"></div>
+  </div>
+  <div id="vista-mios" style="display:none;">
+    <div id="listaMisAvisos"></div>
+  </div>
+</div>
+
+<button class="fab" onclick="openModal()">+</button>
+
+<!-- MODAL PUBLICAR -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <h2>Publicar en PadelRioja</h2>
+    <div class="autofill-notice" id="autofill-notice" style="display:none;">⚡ Datos auto-rellenados. Publícalo en 10 segundos.</div>
+    <div class="tipo-selector">
+      <div class="tipo-option active" onclick="selectType('sos', event)">
+        <div class="emoji">🚨</div><div class="titulo">SOS Pádel</div><div class="desc">Tengo pista, busco jugador</div>
+      </div>
+      <div class="tipo-option" onclick="selectType('proposal', event)">
+        <div class="emoji">💡</div><div class="titulo">Propuesta</div><div class="desc">Quiero jugar, busco gente</div>
+      </div>
+    </div>
+    <form onsubmit="createAd(event)">
+      <input type="hidden" id="tipo" value="sos">
+      <div class="form-group"><label>Tu nombre</label><input type="text" id="nombre" required placeholder="Ej: Marcos"></div>
+      <div class="form-group"><label>Tu WhatsApp (sin +34)</label><input type="tel" id="whatsapp" required placeholder="600123456" pattern="[0-9]{9}"></div>
+      <div id="campo-club" class="form-group">
+        <label>Club</label>
+        <select id="club" required>
+          <option value="">Elige club...</option>
+          <optgroup label="📍 Alfaro"><option value="Polideportivo Municipal La Molineta">La Molineta (2 pistas, Outdoor)</option></optgroup>
+          <optgroup label="📍 Agoncillo"><option value="Pista Municipal Agoncillo">Pista Municipal (1 pista, Outdoor)</option></optgroup>
+          <optgroup label="📍 Arnedo"><option value="Fuente Lavero">Fuente Lavero (4 pistas, Outdoor)</option></optgroup>
+          <optgroup label="📍 Calahorra">
+            <option value="C. D. M.l La Planilla">La Planilla (4 pistas, Outdoor)</option>
+            <option value="Club Polideportivo Juventud Calahorra">Juventud (3 pistas, Outdoor)</option>
+          </optgroup>
+          <optgroup label="📍 Haro"><option value="Complejo Deportivo El Mazo">El Mazo (4 pistas, Outdoor)</option></optgroup>
+          <optgroup label="📍 Lardero"><option value="Link Pádel Aqualar">Link Pádel Aqualar (4 pistas, Outdoor)</option></optgroup>
+          <optgroup label="📍 Logroño">
+            <option value="Alos Pádel Indoor">Alos Pádel (5 pistas, Indoor)</option>
+            <option value="Camping La Playa">Camping La Playa (2 pistas, Outdoor)</option>
+            <option value="CDSM Hípica de Logroño">CDSM Hípica (8 pistas, Outdoor)</option>
+            <option value="Club Campo de Golf Logroño">Campo de Golf (4 pistas, Outdoor)</option>
+            <option value="Complejo Deportivo Municipal Las Norias">Las Norias (6 pistas, Outdoor)</option>
+            <option value="El Campo de Logroño">El Campo (4 pistas, Outdoor)</option>
+            <option value="Fundación Cultural Recreativa Cantabria">Fundación Cantabria (12 pistas, Indoor+Outdoor)</option>
+            <option value="La Grajera Club de Pádel">La Grajera (11 pistas, Indoor+Outdoor)</option>
+            <option value="Pádel La Ribera">La Ribera (4 pistas, Outdoor)</option>
+            <option value="Pádel Maristas">Maristas (4 pistas, Outdoor)</option>
+            <option value="Spadel">Spadel (6 pistas, Outdoor)</option>
+          </optgroup>
+          <optgroup label="📍 Nájera"><option value="Nájera Centro Deporte y Ocio">Centro Deporte y Ocio (6 pistas, Outdoor)</option></optgroup>
+          <optgroup label="📍 Pradejón"><option value="Club Deportivo Padrejón">Padrejón (2 pistas, Outdoor)</option></optgroup>
+          <optgroup label="📍 Viana (Navarra)"><option value="Padel Gym Spa Las Cañas">Padel Gym Spa Las Cañas (8 pistas, Indoor)</option></optgroup>
+          <optgroup label="📍 Villamediana de Iregua">
+            <option value="Pistas municipales de Villamediana">Municipales (2 pistas, Outdoor)</option>
+            <option value="Villamediana de Iregua">Villamediana (2 pistas, Outdoor)</option>
+          </optgroup>
+        </select>
+      </div>
+      <div id="campo-zona" class="form-group" style="display:none;">
+        <label>Zona / Lugar preferido</label>
+        <select id="zona">
+          <option value="">Cualquier zona</option>
+          <optgroup label="📍 Alfaro">
+            <option value="Polideportivo Municipal La Molineta">La Molineta · 2 pistas · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Agoncillo">
+            <option value="Pista Municipal Agoncillo">Pista Municipal · 1 pista · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Arnedo">
+            <option value="Fuente Lavero">Fuente Lavero · 4 pistas · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Calahorra">
+            <option value="C. D. M.l La Planilla">La Planilla · 4 pistas · Outdoor</option>
+            <option value="Club Polideportivo Juventud Calahorra">Juventud · 3 pistas · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Haro">
+            <option value="Complejo Deportivo El Mazo">El Mazo · 4 pistas · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Lardero">
+            <option value="Link Pádel Aqualar">Link Pádel Aqualar · 4 pistas · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Logroño (11 clubes)">
+            <option value="Alos Pádel Indoor">Alos Pádel · 5 pistas · Indoor</option>
+            <option value="Camping La Playa">Camping La Playa · 2 pistas · Outdoor</option>
+            <option value="CDSM Hípica de Logroño">CDSM Hípica · 8 pistas · Outdoor</option>
+            <option value="Club Campo de Golf Logroño">Campo de Golf · 4 pistas · Outdoor</option>
+            <option value="Complejo Deportivo Municipal Las Norias">Las Norias · 6 pistas · Outdoor</option>
+            <option value="El Campo de Logroño">El Campo · 4 pistas · Outdoor</option>
+            <option value="Fundación Cultural Recreativa Cantabria">Fundación Cantabria · 12 pistas · Indoor+Outdoor</option>
+            <option value="La Grajera Club de Pádel">La Grajera · 11 pistas · Indoor+Outdoor</option>
+            <option value="Pádel La Ribera">La Ribera · 4 pistas · Outdoor</option>
+            <option value="Pádel Maristas">Maristas · 4 pistas · Outdoor</option>
+            <option value="Spadel">Spadel · 6 pistas · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Nájera">
+            <option value="Nájera Centro Deporte y Ocio">Centro Deporte y Ocio · 6 pistas · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Pradejón">
+            <option value="Club Deportivo Padrejón">Padrejón · 2 pistas · Outdoor</option>
+          </optgroup>
+          <optgroup label="📍 Viana (Navarra)">
+            <option value="Padel Gym Spa Las Cañas">Padel Gym Spa Las Cañas · 8 pistas · Indoor</option>
+          </optgroup>
+          <optgroup label="📍 Villamediana de Iregua">
+            <option value="Pistas municipales de Villamediana">Municipales · 2 pistas · Outdoor</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="form-group"><label>Día</label><input type="date" id="fecha-dia" required></div>
+      <div class="form-row-time">
+        <div class="form-group"><label>Hora inicio</label><select id="fecha-hora-inicio" required></select></div>
+        <div class="form-group"><label>Hora fin</label><select id="fecha-hora-fin" required></select></div>
+      </div>
+      <div class="form-group">
+        <label>Nivel de juego</label>
+        <select id="nivel" required>
+          <option value="">Elige tu nivel...</option>
+          <option value="Iniciación">🟢 Iniciación (Llevo poco tiempo)</option>
+          <option value="Medio">🟡 Medio / Social (Juego regular sin competir)</option>
+          <option value="3ª Categoría">🟠 3ª Categoría (Compito en torneos)</option>
+          <option value="2ª Categoría">🔴 2ª Categoría (Nivel avanzado/alto)</option>
+          <option value="1ª / Autonómica">⚫ 1ª / Autonómica (Élite regional)</option>
+        </select>
+      </div>
+      <div id="campo-faltan" class="form-group">
+        <label>¿Cuántos faltan?</label>
+        <select id="faltan" required>
+          <option value="1">1 jugador</option><option value="2">2 jugadores</option><option value="3">3 jugadores (solo tengo 1) 🔥</option>
+        </select>
+      </div>
+      <div id="campo-buscamos" class="form-group" style="display:none;">
+        <label>¿Cuántos buscamos en total?</label>
+        <select id="buscamos"><option value="2">2 jugadores (individual)</option><option value="4" selected>4 jugadores (partido completo)</option></select>
+      </div>
+      <div class="form-group"><label>Mensaje (opcional)</label><textarea id="mensaje" placeholder="Ej: Pista pagada, solo traer palas..."></textarea></div>
+      <button type="submit" class="btn-submit">Publicar en PadelRioja</button>
+      <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL LOGIN -->
+<div class="modal-bg" id="modal-login">
+  <div class="modal login-modal">
+    <div class="login-icon">📱</div>
+    <h2>Identifícate</h2>
+    <p>Introduce tu nombre y WhatsApp para continuar. Solo se guarda en tu navegador.</p>
+    <form onsubmit="loginFromModal(event)">
+      <div class="form-group"><label>Tu nombre</label><input type="text" id="login-nombre" required placeholder="Ej: Marcos"></div>
+      <div class="form-group"><label>Tu WhatsApp (sin +34)</label><input type="tel" id="login-whatsapp" required placeholder="600123456" pattern="[0-9]{9}"></div>
+      <button type="submit" class="btn-submit">Entrar</button>
+      <button type="button" class="btn-cancel" onclick="closeLoginModal()">Cancelar</button>
+    </form>
+  </div>
+</div>
+
+<!-- IMPORTANTE: Orden de carga -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+
+</body>
+</html>

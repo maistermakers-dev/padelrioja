@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /ads/{docId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll([
+        'name', 'whatsapp', 'type', 'status', 'eventDateISO',
+        'timeStart', 'timeEnd', 'level', 'ownerId', 'interestedCount', 'message'
+      ])
+      && request.resource.data.whatsapp is string
+      && request.resource.data.name is string
+      && request.resource.data.type in ['sos', 'proposal']
+      && request.resource.data.status in ['open', 'closed', 'completed'];
+      allow update: if true;
+      allow delete: if true;
+    }
+  }
+}
